@@ -563,6 +563,12 @@ def _label(term: str, stats: dict) -> str:
     return f"{term} {stats['terms'].get(term, {}).get('name', '')}".rstrip()
 
 
+def _implied_note(r: dict) -> str:
+    """Name matched terms left out of the score because a more specific matched term implies them."""
+    implied = [t for t in r["matched_terms"] if t not in r["scored_terms"]]
+    return f" (not scored, implied by a more specific match: {', '.join(implied)})" if implied else ""
+
+
 def _report(result: dict, header: str) -> str:
     stats, k = result["term_stats"], len(result["hpo_terms"])
     lines = [header, "## Proband HPO terms", "",
@@ -589,7 +595,8 @@ def _report(result: dict, header: str) -> str:
     for r in result["ranked"]:
         bd = r["best_disease"]
         lines.append(f"| {r['rank']} | {r['gene']} | {r['variant']} | {r['consequence']} | {r['score']:.3f} | "
-                     f"{len(r['matched_terms'])} of {k} | {bd['disease_id']} ({len(bd['matched_terms'])} of {k})"
+                     f"{len(r['matched_terms'])} of {k}{_implied_note(r)} | "
+                     f"{bd['disease_id']} ({len(bd['matched_terms'])} of {k})"
                      + (f"; tied with {', '.join(bd['tied_with'])}" if bd["tied_with"] else "") + " |")
     if not result["ranked"]:
         lines.append("No candidate gene is annotated to any of these terms.")
@@ -647,10 +654,10 @@ def write_outputs(result: dict, output_dir: Path, input_files: list[Path], demo:
     output_dir.mkdir(parents=True, exist_ok=True)
     tables = output_dir / "tables"
     _write_tsv(tables / "ranked_variants.tsv",
-               ["rank", "gene", "variant", "consequence", "score", "matched_terms", "best_disease",
+               ["rank", "gene", "variant", "consequence", "score", "matched_terms", "scored_terms", "best_disease",
                 "best_disease_terms", "best_disease_tied_with", "tied_with"],
                [[r["rank"], r["gene"], r["variant"], r["consequence"], f"{r['score']:.6f}",
-                 ",".join(r["matched_terms"]), r["best_disease"]["disease_id"],
+                 ",".join(r["matched_terms"]), ",".join(r["scored_terms"]), r["best_disease"]["disease_id"],
                  ",".join(r["best_disease"]["matched_terms"]), ",".join(r["best_disease"]["tied_with"]) or "-",
                  ",".join(r["tied_with"]) or "-"]
                 for r in result["ranked"]])

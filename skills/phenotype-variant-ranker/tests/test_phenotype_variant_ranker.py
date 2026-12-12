@@ -396,6 +396,9 @@ def test_parent_and_child_terms_both_match_and_each_symptom_scores_once():
     assert rows["CHILD"]["scored_terms"] == ["HP:0000003"]
     assert rows["CHILD"]["score"] == round(ic["HP:0000003"], pvr.SCORE_DIGITS)
     assert rows["CHILD"]["best_disease"]["score"] == rows["CHILD"]["score"]
+    # the reader can see which matched term was left out of the score, in the report and the table
+    report = pvr._report(result, "# t")
+    assert "(not scored, implied by a more specific match: HP:0000002)" in report
 
 
 def test_significant_depleted_cell_type_is_not_listed_behind_the_phenotype(demo_refs):
@@ -499,7 +502,8 @@ def test_ranked_table_columns(tmp_path):
     with open(out / "tables" / "ranked_variants.tsv", newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     assert list(rows[0]) == ["rank", "gene", "variant", "consequence", "score", "matched_terms",
-                             "best_disease", "best_disease_terms", "best_disease_tied_with", "tied_with"]
+                             "scored_terms", "best_disease", "best_disease_terms", "best_disease_tied_with",
+                             "tied_with"]
     assert {rows[0]["gene"], rows[1]["gene"]} == {"STXBP1", "KCNT1"}
     tsc2 = next(r for r in rows if r["gene"] == "TSC2")
     assert tsc2["best_disease"] == "OMIM:607341"
@@ -808,10 +812,10 @@ TSC2	HP:0001250	descendant	HP:0012469	Infantile spasms	OMIM:613254	43/76	164807	
 TSC2	HP:0001250	descendant	HP:0012469	Infantile spasms	ORPHA:805	HP:0040282	164808	counted
 FOXL2	HP:0000252	direct	HP:0000252	Microcephaly	OMIM:110100	0/4	13987	excluded_zero_frequency
 """, 'tables/ranked_variants.tsv': """\
-rank	gene	variant	consequence	score	matched_terms	best_disease	best_disease_terms	best_disease_tied_with	tied_with
-1	KCNT1	SYN-0004	missense_variant	4.160342	HP:0000252,HP:0001250,HP:0001252,HP:0001263	OMIM:614959	HP:0000252,HP:0001250,HP:0001252,HP:0001263	-	STXBP1:SYN-0002
-1	STXBP1	SYN-0002	frameshift_variant	4.160342	HP:0000252,HP:0001250,HP:0001252,HP:0001263	ORPHA:495818	HP:0000252,HP:0001250,HP:0001252	-	KCNT1:SYN-0004
-3	ASPM	SYN-0006	stop_gained	3.169418	HP:0000252,HP:0001250,HP:0001263	ORPHA:2512	HP:0000252,HP:0001263	-	-
-4	PCDH19	SYN-0003	missense_variant	2.855357	HP:0001250,HP:0001252,HP:0001263	ORPHA:33069	HP:0001250,HP:0001252	-	-
-5	TSC2	SYN-0008	splice_donor_variant	0.925237	HP:0001250	OMIM:607341	HP:0001250	OMIM:613254,ORPHA:538,ORPHA:805	-
+rank	gene	variant	consequence	score	matched_terms	scored_terms	best_disease	best_disease_terms	best_disease_tied_with	tied_with
+1	KCNT1	SYN-0004	missense_variant	4.160342	HP:0000252,HP:0001250,HP:0001252,HP:0001263	HP:0000252,HP:0001250,HP:0001252,HP:0001263	OMIM:614959	HP:0000252,HP:0001250,HP:0001252,HP:0001263	-	STXBP1:SYN-0002
+1	STXBP1	SYN-0002	frameshift_variant	4.160342	HP:0000252,HP:0001250,HP:0001252,HP:0001263	HP:0000252,HP:0001250,HP:0001252,HP:0001263	ORPHA:495818	HP:0000252,HP:0001250,HP:0001252	-	KCNT1:SYN-0004
+3	ASPM	SYN-0006	stop_gained	3.169418	HP:0000252,HP:0001250,HP:0001263	HP:0000252,HP:0001250,HP:0001263	ORPHA:2512	HP:0000252,HP:0001263	-	-
+4	PCDH19	SYN-0003	missense_variant	2.855357	HP:0001250,HP:0001252,HP:0001263	HP:0001250,HP:0001252,HP:0001263	ORPHA:33069	HP:0001250,HP:0001252	-	-
+5	TSC2	SYN-0008	splice_donor_variant	0.925237	HP:0001250	HP:0001250	OMIM:607341	HP:0001250	OMIM:613254,ORPHA:538,ORPHA:805	-
 """})

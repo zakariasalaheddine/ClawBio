@@ -233,7 +233,7 @@ output_directory/
 ├── report.md                    # Ranked candidates, evidence, cannot-decide, cell types per term
 ├── result.json                  # Machine-readable results
 ├── tables/
-│   ├── ranked_variants.tsv      # rank, gene, variant, consequence, score, matched_terms, best_disease, best_disease_terms, best_disease_tied_with, tied_with
+│   ├── ranked_variants.tsv      # rank, gene, variant, consequence, score, matched_terms, scored_terms, best_disease, best_disease_terms, best_disease_tied_with, tied_with
 │   ├── evidence.tsv             # every counted and excluded annotation line behind each gene
 │   ├── celltypes_per_term.tsv   # hpo_id, status, atlas, cell_type, q, model_id
 │   └── cannot_decide.tsv        # gene, variant, consequence, reason_code, reason
